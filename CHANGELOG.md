@@ -33,3 +33,12 @@ Formato: fecha · cambio · archivos · resultado de pruebas (solo lo ejecutado)
 
 ## Fase 1 (anterior)
 - Aplicación completa: catálogo, fichas, panel, galería, WhatsApp, SEO, RLS, documentación.
+
+## 2026-12-18 · Conexión con GitHub y Supabase, Netlify y pruebas
+- Repositorio `revanaiintelligence-ai/CasasCuba`: proyecto subido a `main` (commit 0ca001a), sin borrar el historial anterior.
+- Supabase «CasasCuba's Project» (vbteampqboecmibwcuvo): esquema aplicado; 7 tablas con RLS. Pendiente: añadir el usuario administrador en `admins`.
+- Netlify (`casacuba911`): último despliegue listo en el commit 0ca001a. No verificado en vivo desde la sesión (bloqueo de red). Pendiente comprobar variables de entorno.
+- Panel: bloque «Conexiones» con botones «Conectar GitHub», «Conectar Supabase» (enlaces a conectores de Claude) y «Comprobar Supabase» (consulta real).
+- `tests/seguridad.sql`: corregida la variable ambigua `n`. Prueba SQL superada.
+- `tests/e2e/admin.cjs`: los clics sobre la barra fija se hacen tras comprobar que el botón es el elemento superior en ese punto. La comprobación de accionabilidad de Playwright daba falsos solapamientos. Pendiente: la prueba del panel aún falla de forma intermitente en la validación de moneda.
+- Resultado de `tests/run-all.sh`: 6 superadas, 1 falla (panel de administración).

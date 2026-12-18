@@ -1,5 +1,5 @@
 CasasCuba – resultados de pruebas
-Fecha: 2026-12-17 08:58:49 -0400
+Fecha: 2026-12-18 02:26:08 -0400
 Node: v22.23.5
 
 [SUPERADA]  Sintaxis JS (todos los archivos)
@@ -7,25 +7,24 @@ Node: v22.23.5
       # tests 30 # pass 30 # fail 0 
 [SUPERADA]  Navegador: catálogo público y fichas
 [FALLA]     Navegador: panel de administración (con CSP real de netlify.toml) (código 1)
-          '      - scrolling into view if needed',
-          '      - done scrolling',
-          '      - <p class="ayuda">Un enlace por línea (Google Drive, Dropbox…). Apa…</p> from <details open="" id="sec-fotos" class="form-sec">…</details> subtree intercepts pointer events',
-          '    - retrying click action',
-          '      - waiting 100ms',
-          '    58 × waiting for element to be visible, enabled and stable',
-          '       - element is visible, enabled and stable',
-          '       - scrolling into view if needed',
-          '       - done scrolling',
-          '       - <p class="ayuda">Un enlace por línea (Google Drive, Dropbox…). Apa…</p> from <details open="" id="sec-fotos" class="form-sec">…</details> subtree intercepts pointer events',
-          '     - retrying click action',
-          '       - waiting 500ms'
+          'b8974552-c7bc-443b-ae26-a73057deafeb.jpg',
+          '267 KB',
+          'image/jpeg'
         ],
+        [
+          'b8974552-c7bc-443b-ae26-a73057deafeb_t.jpg',
+          '45 KB',
+          'image/jpeg'
+        ]
+      ]
+      FALLO page.waitForFunction: Timeout 8000ms exceeded.
+          at /home/claude/casascuba/tests/e2e/admin.cjs:190:14 {
+        log: [],
         name: 'TimeoutError'
       }
 [SUPERADA]  SQL: schema.sql, 1.ª ejecución
 [SUPERADA]  SQL: schema.sql, 2.ª ejecución (repetible)
-[FALLA]     SQL: seguridad RLS (anon / usuario normal / administrador) (código 1)
-      psql:tests/seguridad.sql:152: ERROR:  column reference "n" is ambiguous
+[SUPERADA]  SQL: seguridad RLS (anon / usuario normal / administrador)
 
-RESUMEN: 5 superadas · 2 fallan · 0 omitidas
+RESUMEN: 6 superadas · 1 fallan · 0 omitidas
 NO cubierto por estas pruebas: Supabase real, Netlify real, supabase-js real, teléfonos reales, WhatsApp real (ver README §8).

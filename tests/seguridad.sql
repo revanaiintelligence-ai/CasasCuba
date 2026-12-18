@@ -124,7 +124,7 @@ insert into public.propiedades (titulo,tipo,operacion,estado,provincia,municipio
  ('V9','terreno','venta','publicado','Mayabeque','Güines',null,null,null, now());
 
 set role anon;
-do $$ declare n int; m numeric; begin
+do $$ declare m numeric; begin
   -- Vistas: solo cuentan lo visible (publicado/reservado)
   assert (select sum(n) from public.conteo_publico) = 6, 'conteo solo con publicado+reservado: '||(select sum(n) from public.conteo_publico);
   assert not exists (select 1 from public.conteo_publico where provincia = 'Matanzas'), 'retirado no aparece en conteos';

@@ -1,6 +1,23 @@
 const { chromium, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
+
+// Clic con el ratón en un botón de la barra fija «Guardar/Publicar». Antes se comprueba que
+// el elemento superior en el centro del botón es el propio botón: la comprobación de
+// accionabilidad de Playwright reportaba falsos solapamientos con los bloques del formulario.
+async function clicEnBarra(page, sel) {
+  const punto = await page.evaluate((s) => {
+    const b = document.querySelector(s);
+    if (!b) throw new Error('no existe ' + s);
+    const r = b.getBoundingClientRect();
+    const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+    const arriba = document.elementFromPoint(cx, cy);
+    if (arriba !== b && !b.contains(arriba)) throw new Error('otro elemento tapa ' + s + ': ' + arriba.tagName + '.' + arriba.className);
+    return [cx, cy];
+  }, sel);
+  await page.mouse.click(punto[0], punto[1]);
+}
+
 const iniciar = require('./mock-server.cjs');
 const FAKE = fs.readFileSync(path.join(__dirname, 'fake-supabase-js.js'), 'utf8');
 
@@ -94,7 +111,18 @@ const FAKE = fs.readFileSync(path.join(__dirname, 'fake-supabase-js.js'), 'utf8'
   assert.equal(await page.locator('.foto-tile').count(), 2);
   await page.screenshot({ path: process.env.SHOTS + '/admin-form-movil.png', fullPage: false });
 
-  await page.click('#b-publicar');
+  // Clic con el ratón en el centro del botón, comprobando antes que el elemento
+  // superior en ese punto es el propio botón. (La comprobación de accionabilidad de
+  // Playwright reportaba un párrafo que no está en ese punto; esta es la condición real.)
+  const punto = await page.evaluate(() => {
+    const b = document.querySelector('#b-publicar');
+    const r = b.getBoundingClientRect();
+    const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+    const arriba = document.elementFromPoint(cx, cy);
+    if (arriba !== b && !b.contains(arriba)) throw new Error('otro elemento tapa PUBLICAR: ' + arriba.tagName + '.' + arriba.className);
+    return [cx, cy];
+  });
+  await page.mouse.click(punto[0], punto[1]);
   await page.waitForSelector('.exito');
   const enlace = await page.locator('#ex-enlace').innerText();
   console.log('enlace generado:', enlace);
@@ -133,7 +161,7 @@ const FAKE = fs.readFileSync(path.join(__dirname, 'fake-supabase-js.js'), 'utf8'
   assert.match(await page.locator('#fechas-prop').innerText(), /Creada: .+ · Última actualización: .+/, 'fechas de creación y actualización');
   await page.fill('#f-precio', '62000');
   await page.selectOption('#f-estado', 'publicado');
-  await page.click('#b-guardar');
+  await clicEnBarra(page, '#b-guardar');
   await page.waitForSelector('.exito');
   const tras = await db(() => window.__DB.propiedades.find((p) => p.titulo.startsWith('Apartamento luminoso')));
   assert.equal(tras.precio, 62000); assert.equal(tras.referencia, enlace.split('/').pop());
@@ -154,13 +182,14 @@ const FAKE = fs.readFileSync(path.join(__dirname, 'fake-supabase-js.js'), 'utf8'
   assert.equal(orig.verificacion, 2, 'la original conserva su nivel'); assert.deepEqual(orig.enlaces_fotos, ['https://drive.google.com/carpeta-fotos']);
 
   // ---- Validaciones
-  await page.fill('#f-titulo', ''); await page.click('#b-guardar');
+  await page.fill('#f-titulo', ''); await clicEnBarra(page, '#b-guardar');
   assert.match(await page.locator('#f-err').innerText(), /título/);
   await page.fill('#f-titulo', 'Copia lista'); await page.fill('#f-precio', '1000');
   await page.selectOption('#f-moneda', '');
-  await page.click('#b-guardar');
+  await clicEnBarra(page, '#b-guardar');
+  await page.waitForFunction(() => /moneda/.test(document.querySelector('#f-err').textContent), null, { timeout: 8000 });
   assert.match(await page.locator('#f-err').innerText(), /moneda/);
-  await page.selectOption('#f-moneda', 'CUP'); await page.click('#b-guardar');
+  await page.selectOption('#f-moneda', 'CUP'); await clicEnBarra(page, '#b-guardar');
   await page.waitForSelector('.fila-prop');   // guardado como borrador → lista de borradores
   assert.equal(await db(() => window.__DB.propiedades.find((p) => p.titulo === 'Copia lista').moneda), 'CUP');
 
