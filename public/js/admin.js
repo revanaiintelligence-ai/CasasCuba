@@ -85,12 +85,13 @@
 
   function mostrarLogin(msg) {
     app.innerHTML = '<form class="login" id="f-login" autocomplete="on">' +
-      '<p style="text-align:center;margin:0 0 10px"><img src="/img/logo.png" alt="CasasCuba Real Estate" width="212" height="105" style="display:inline-block;height:auto;max-width:70%;mix-blend-mode:lighten" onerror="this.remove()"></p>' +
+      '<p style="text-align:center;margin:0 0 10px"><img src="/img/logo.png" alt="CasasCuba Real Estate" width="212" height="105" style="display:inline-block;height:auto;max-width:70%;mix-blend-mode:lighten" data-quitar-si-error></p>' +
       '<h1>Panel de administración</h1>' +
       '<div class="campo"><label for="l-email">Correo electrónico</label><input id="l-email" type="email" autocomplete="username" required></div>' +
       '<div class="campo"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>' +
       '<p class="error-txt" id="l-err" role="alert">' + e(msg || '') + '</p>' +
       '<button class="btn" type="submit" style="width:100%">Entrar</button></form>';
+    $$('img[data-quitar-si-error]').forEach(function (img) { img.addEventListener('error', function () { img.remove(); }); });
     $('#f-login').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       var b = $('button', ev.target); b.disabled = true; $('#l-err').textContent = '';
@@ -140,12 +141,14 @@
 
   function pintarMarco() {
     app.innerHTML = '<header class="a-top"><button class="a-burger" id="a-burger" aria-label="Abrir menú" aria-expanded="false">☰</button>' +
-      '<img src="/img/logo.png" alt="" width="72" height="36" style="height:36px;width:auto;mix-blend-mode:lighten" onerror="this.remove()"><span class="marca-texto">CasasCuba <em style="color:var(--oro);font-style:normal">Panel</em></span><span class="sp"></span>' +
+      '<img src="/img/logo.png" alt="" width="72" height="36" style="height:36px;width:auto;mix-blend-mode:lighten" data-quitar-si-error><span class="marca-texto">CasasCuba <em style="color:var(--oro);font-style:normal">Panel</em></span><span class="sp"></span>' +
       '<a class="btn btn-sec btn-peq" href="/" target="_blank" rel="noopener">Ver catálogo</a>' +
       '<button class="btn btn-sec btn-peq" id="a-salir">Salir</button></header>' +
       '<nav class="a-nav" id="a-nav" aria-label="Menú del panel">' + MENU.map(function (m) {
         return m[0] === '-' ? '<hr>' : '<a href="' + m[0] + '" data-h="' + m[0] + '">' + e(m[1]) + '</a>';
       }).join('') + '</nav><main class="a-main" id="vista"></main>';
+    // Sin atributos onerror en línea: la CSP del panel los bloquea. El listener se añade aquí.
+    $$('img[data-quitar-si-error]').forEach(function (img) { img.addEventListener('error', function () { img.remove(); }); });
     $('#a-burger').addEventListener('click', function () {
       var n = $('#a-nav'); n.classList.toggle('abierto'); $('#a-burger').setAttribute('aria-expanded', String(n.classList.contains('abierto')));
     });

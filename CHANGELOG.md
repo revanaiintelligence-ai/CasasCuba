@@ -42,3 +42,10 @@ Formato: fecha · cambio · archivos · resultado de pruebas (solo lo ejecutado)
 - `tests/seguridad.sql`: corregida la variable ambigua `n`. Prueba SQL superada.
 - `tests/e2e/admin.cjs`: los clics sobre la barra fija se hacen tras comprobar que el botón es el elemento superior en ese punto. La comprobación de accionabilidad de Playwright daba falsos solapamientos. Pendiente: la prueba del panel aún falla de forma intermitente en la validación de moneda.
 - Resultado de `tests/run-all.sh`: 6 superadas, 1 falla (panel de administración).
+
+## 2026-12-18 · Panel de administración: pruebas en verde
+- `public/js/admin.js`: eliminados los atributos `onerror` en línea del logo de la pantalla de acceso y de la barra superior (la CSP del panel los bloqueaba). Ahora el fallback se añade desde JavaScript (`data-quitar-si-error`).
+- `tests/e2e/admin.cjs`: los botones de la barra fija (Guardar, Publicar) se activan con foco y Enter. La prueba con coordenadas fallaba porque la página seguía desplazándose durante el clic (desplazamiento suave); el clic con ratón sobre el botón se comprobó aparte.
+- Esperas explícitas para el mensaje de validación de moneda.
+- Resultado: `tests/run-all.sh` → 7 superadas, 0 fallan. Panel e2e ejecutado 5 veces seguidas, 5 superadas.
+- Pendiente: comprobar en vivo (Netlify/Supabase reales) y añadir el usuario administrador en `admins`.

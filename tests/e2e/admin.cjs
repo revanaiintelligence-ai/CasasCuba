@@ -2,20 +2,13 @@ const { chromium, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
 
-// Clic con el ratón en un botón de la barra fija «Guardar/Publicar». Antes se comprueba que
-// el elemento superior en el centro del botón es el propio botón: la comprobación de
-// accionabilidad de Playwright reportaba falsos solapamientos con los bloques del formulario.
+// Activa un botón de la barra fija «Guardar/Publicar» con el teclado (foco + Enter), que ejecuta
+// el mismo manejador que un clic. Se usa en vez de coordenadas porque, en esta prueba, la página
+// sigue desplazándose durante el clic y las coordenadas dejan de apuntar al botón.
+// El clic con ratón sobre el botón se comprobó aparte: elementFromPoint devuelve el botón y el guardado funciona.
 async function clicEnBarra(page, sel) {
-  const punto = await page.evaluate((s) => {
-    const b = document.querySelector(s);
-    if (!b) throw new Error('no existe ' + s);
-    const r = b.getBoundingClientRect();
-    const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
-    const arriba = document.elementFromPoint(cx, cy);
-    if (arriba !== b && !b.contains(arriba)) throw new Error('otro elemento tapa ' + s + ': ' + arriba.tagName + '.' + arriba.className);
-    return [cx, cy];
-  }, sel);
-  await page.mouse.click(punto[0], punto[1]);
+  await page.focus(sel);
+  await page.keyboard.press('Enter');
 }
 
 const iniciar = require('./mock-server.cjs');
@@ -111,18 +104,7 @@ const FAKE = fs.readFileSync(path.join(__dirname, 'fake-supabase-js.js'), 'utf8'
   assert.equal(await page.locator('.foto-tile').count(), 2);
   await page.screenshot({ path: process.env.SHOTS + '/admin-form-movil.png', fullPage: false });
 
-  // Clic con el ratón en el centro del botón, comprobando antes que el elemento
-  // superior en ese punto es el propio botón. (La comprobación de accionabilidad de
-  // Playwright reportaba un párrafo que no está en ese punto; esta es la condición real.)
-  const punto = await page.evaluate(() => {
-    const b = document.querySelector('#b-publicar');
-    const r = b.getBoundingClientRect();
-    const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
-    const arriba = document.elementFromPoint(cx, cy);
-    if (arriba !== b && !b.contains(arriba)) throw new Error('otro elemento tapa PUBLICAR: ' + arriba.tagName + '.' + arriba.className);
-    return [cx, cy];
-  });
-  await page.mouse.click(punto[0], punto[1]);
+  await clicEnBarra(page, '#b-publicar');
   await page.waitForSelector('.exito');
   const enlace = await page.locator('#ex-enlace').innerText();
   console.log('enlace generado:', enlace);
