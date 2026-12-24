@@ -12,7 +12,7 @@ Organizar el catálogo inmobiliario de CasasCuba y facilitar el acceso de propie
 https://headless-skfokzfxpyd-revanaiintelligenc-1412.wix-site-host.com/
 
 ## Infraestructura
-- Sitio web: Wix
+- Sitio web: https://casascuba.cubacasas911.workers.dev/ (redirección 301 desde Netlify)
 - Repositorio: GitHub
 - Hosting y redireccionamiento: Netlify
 
